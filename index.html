@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EasyPaisa Iftar Bill Splitter</title>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+<div class="bg-white shadow-lg rounded-lg p-8 w-96">
+
+<h1 class="text-2xl font-bold text-green-600 text-center mb-4">
+EasyPaisa Iftar Bill Splitter
+</h1>
+
+<!-- Eid Countdown -->
+<div id="countdown" class="text-center text-gray-700 mb-4 font-semibold"></div>
+
+<!-- Total Bill -->
+<label class="block mb-1">Total Bill</label>
+<input id="bill" type="number" class="w-full border p-2 rounded mb-3">
+
+<!-- Tax Rate -->
+<label class="block mb-1">Restaurant Tax / Tip</label>
+<select id="tax" class="w-full border p-2 rounded mb-3">
+<option value="5">5%</option>
+<option value="16">16%</option>
+<option value="20">20%</option>
+</select>
+
+<!-- Friends -->
+<label class="block mb-1">Number of Friends</label>
+<input id="friends" type="number" class="w-full border p-2 rounded mb-3">
+
+<!-- Phone -->
+<label class="block mb-1">EasyPaisa Phone Number</label>
+<input id="phone" type="text" class="w-full border p-2 rounded mb-4" placeholder="03XXXXXXXXX">
+
+<!-- Button -->
+<button onclick="calculateBill()"
+class="bg-green-500 hover:bg-green-600 text-white w-full py-2 rounded">
+Calculate & Request
+</button>
+
+<!-- Error -->
+<p id="error" class="text-red-500 mt-3"></p>
+
+<!-- Result -->
+<ul id="result" class="mt-4 text-gray-700"></ul>
+
+</div>
+
+<script>
+
+// --------------------
+// Eid Countdown
+// --------------------
+
+function updateCountdown(){
+
+let eidDate = new Date("March 31, 2026");
+let today = new Date();
+
+let diff = eidDate - today;
+
+let days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+
+document.getElementById("countdown").innerHTML =
+"Only " + days + " Days left until Eid!";
+}
+
+updateCountdown();
+
+
+// --------------------
+// Main Function
+// --------------------
+
+function calculateBill(){
+
+let bill = Number(document.getElementById("bill").value);
+let tax = document.getElementById("tax").value;
+let friends = Number(document.getElementById("friends").value);
+let phone = document.getElementById("phone").value;
+
+let error = document.getElementById("error");
+let result = document.getElementById("result");
+
+error.innerHTML = "";
+result.innerHTML = "";
+
+try{
+
+// --------------------
+// Phone Validation (RegExp)
+// --------------------
+
+let phonePattern = /^03\d{9}$/;
+
+if(!phonePattern.test(phone)){
+throw "Invalid EasyPaisa phone number!";
+}
+
+
+// --------------------
+// Zero Friends Check
+// --------------------
+
+if(friends === 0){
+throw "Cannot split a bill with 0 people";
+}
+
+
+// --------------------
+// Switch for Tax
+// --------------------
+
+let multiplier;
+
+switch(tax){
+
+case "5":
+multiplier = 1.05;
+break;
+
+case "16":
+multiplier = 1.16;
+break;
+
+case "20":
+multiplier = 1.20;
+break;
+
+default:
+multiplier = 1;
+}
+
+
+// --------------------
+// Calculate Total
+// --------------------
+
+let totalBill = bill * multiplier;
+
+let perPerson = totalBill / friends;
+
+
+// --------------------
+// Generate List (For Loop)
+// --------------------
+
+for(let i=1; i<=friends; i++){
+
+let li = document.createElement("li");
+
+li.innerHTML =
+"Friend " + i + " pays: Rs " + perPerson.toFixed(2);
+
+result.appendChild(li);
+
+}
+
+}catch(err){
+
+error.innerHTML = err;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
